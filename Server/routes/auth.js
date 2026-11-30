@@ -1,0 +1,172 @@
+const express = require("express");
+const { randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
+const { promisify } = require("node:util");
+const db = require("../db/database");
+
+const router = express.Router();
+const scryptAsync = promisify(scrypt);
+const PASSWORD_HASH_LENGTH = 64;
+const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1 };
+const DUMMY_SALT = Buffer.alloc(16);
+const DUMMY_PASSWORD_HASH = Buffer.alloc(PASSWORD_HASH_LENGTH);
+
+function requireCredentials(req, res, next) {
+  const { username, password } = req.body || {};
+
+  if (
+    typeof username !== "string" ||
+    username.trim().length === 0 ||
+    typeof password !== "string" ||
+    password.length === 0
+  ) {
+    return res.status(400).json({
+      error: "A non-empty username and password are required.",
+    });
+  }
+
+  if (username.trim().length > 64 || Buffer.byteLength(password, "utf8") > 1024) {
+    return res.status(400).json({
+      error: "Username must be 64 characters or fewer and password must be 1024 bytes or fewer.",
+    });
+  }
+
+  next();
+}
+
+function requirePasswordRequirements(req, res, next) {
+  const { password } = req.body;
+
+  if (
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/[0-9]/.test(password) ||
+    !/[^A-Za-z0-9\s]/.test(password)
+  ) {
+    return res.status(400).json({
+      error:
+        "Password must include an uppercase letter, a lowercase letter, a number, and a special character.",
+    });
+  }
+
+  next();
+}
+
+async function verifyPassword(password, storedHash) {
+  let salt = DUMMY_SALT;
+  let expectedHash = DUMMY_PASSWORD_HASH;
+
+  if (storedHash !== null) {
+    const [algorithm, n, r, p, saltBase64, hashBase64, ...extra] =
+      storedHash.split("$");
+
+    if (
+      extra.length > 0 ||
+      algorithm !== "scrypt" ||
+      Number(n) !== SCRYPT_OPTIONS.N ||
+      Number(r) !== SCRYPT_OPTIONS.r ||
+      Number(p) !== SCRYPT_OPTIONS.p
+    ) {
+      throw new Error("Stored password hash has an unsupported format.");
+    }
+
+    salt = Buffer.from(saltBase64, "base64");
+    expectedHash = Buffer.from(hashBase64, "base64");
+
+    if (salt.length !== 16 || expectedHash.length !== PASSWORD_HASH_LENGTH) {
+      throw new Error("Stored password hash has an invalid length.");
+    }
+  }
+
+  const actualHash = await scryptAsync(
+    password,
+    salt,
+    PASSWORD_HASH_LENGTH,
+    SCRYPT_OPTIONS,
+  );
+  const matches = timingSafeEqual(actualHash, expectedHash);
+
+  return storedHash !== null && matches;
+}
+
+router.post(
+  "/register",
+  requireCredentials,
+  requirePasswordRequirements,
+  async (req, res, next) => {
+  const username = req.body.username.trim();
+  const { password } = req.body;
+
+  try {
+    const salt = randomBytes(16);
+    const passwordHash = await scryptAsync(
+      password,
+      salt,
+      PASSWORD_HASH_LENGTH,
+      SCRYPT_OPTIONS,
+    );
+    const storedHash = [
+      "scrypt",
+      SCRYPT_OPTIONS.N,
+      SCRYPT_OPTIONS.r,
+      SCRYPT_OPTIONS.p,
+      salt.toString("base64"),
+      passwordHash.toString("base64"),
+    ].join("$");
+
+    const result = db
+      .prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)")
+      .run(username, storedHash);
+
+    return res.status(201).json({
+      message: "Registration successful.",
+      user: {
+        id: Number(result.lastInsertRowid),
+        username,
+      },
+      },
+    );
+  } catch (error) {
+    if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return res.status(409).json({
+        error: "A user with that username already exists.",
+      });
+    }
+
+    return next(error);
+  }
+});
+
+router.post("/login", requireCredentials, async (req, res, next) => {
+  const username = req.body.username.trim();
+  const { password } = req.body;
+
+  try {
+    const user = db
+      .prepare(
+        "SELECT id, username, password_hash FROM users WHERE username = ?",
+      )
+      .get(username);
+    const passwordMatches = await verifyPassword(
+      password,
+      user ? user.password_hash : null,
+    );
+
+    if (!user || !passwordMatches) {
+      return res.status(401).json({
+        error: "Invalid username or password.",
+      });
+    }
+
+    return res.json({
+      message: "Login successful.",
+      user: {
+        id: user.id,
+        username: user.username,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+module.exports = router;
