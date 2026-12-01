@@ -20,6 +20,18 @@ The Express server serves the built client and API from the same origin. The
 Blueprint generates `SESSION_SECRET` and enables secure cookies behind Render's
 proxy.
 
+For a manually configured Render service, provide `SESSION_SECRET` as an
+environment variable or add a Secret File named `SESSION_SECRET`. Render
+mounts that file at `/etc/secrets/SESSION_SECRET`; the server reads it when the
+environment variable is unset.
+
+Set `DEMO_USERNAME` and `DEMO_PASSWORD` in the Render environment. The server
+creates this account on startup if it does not already exist, hashing the
+password with the same scrypt settings used for registration. Do not put the
+demo password in this repository. Teammates should use the same Render URL and
+the configured demo credentials. The seeder does not change an existing
+account's password.
+
 The Blueprint uses Render's free plan and stores SQLite at `/tmp/securevault.db`.
 Free-service storage is ephemeral: accounts and sessions may be lost when the
 service restarts, redeploys, or spins down. Use a paid Render service with a
