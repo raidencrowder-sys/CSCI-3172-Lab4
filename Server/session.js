@@ -1,8 +1,6 @@
-const path = require("node:path");
 const session = require("express-session");
-const SQLiteSessionStore = require("./db/sqliteSessionStore");
-
-require("dotenv").config({ path: path.join(__dirname, ".env") });
+const PgSession = require("connect-pg-simple")(session);
+const { pool } = require("./db/database");
 
 const secret = process.env.SESSION_SECRET;
 
@@ -22,7 +20,7 @@ const cookieOptions = {
 const middleware = session({
   name: cookieName,
   secret,
-  store: new SQLiteSessionStore(),
+  store: new PgSession({ pool, createTableIfMissing: true }),
   resave: false,
   saveUninitialized: false,
   rolling: true,

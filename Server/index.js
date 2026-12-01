@@ -2,7 +2,7 @@ const path = require("node:path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
-const db = require("./db/database");
+const { pool, initDatabase } = require("./db/database");
 const { middleware: sessionMiddleware } = require("./session");
 
 const app = express();
@@ -21,8 +21,8 @@ if (trustProxyHops) {
 app.use(express.json());
 app.use(sessionMiddleware);
 
-app.get("/health", (_req, res) => {
-  db.prepare("SELECT 1").get();
+app.get("/health", async (_req, res) => {
+  await pool.query("SELECT 1");
   res.json({ status: "ok" });
 });
 
@@ -35,9 +35,16 @@ app.get("/", (_req, res) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Server listening on port ${PORT}`);
-  });
+  initDatabase()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Server listening on port ${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Could not connect to the database:", error.message);
+      process.exit(1);
+    });
 }
 
 module.exports = app;
