@@ -4,6 +4,7 @@ function Header({
   eyebrow = "SecureVault",
   titleId,
   onSignOut,
+  isSigningOut = false,
 }) {
   return (
     <header
@@ -15,8 +16,9 @@ function Header({
             className="header-signout"
             type="button"
             onClick={onSignOut}
+            disabled={isSigningOut}
           >
-            Sign out
+            {isSigningOut ? "Signing out..." : "Sign out"}
           </button>
         </div>
       )}

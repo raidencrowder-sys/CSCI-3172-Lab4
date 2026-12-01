@@ -17,7 +17,16 @@ db.exec(`
     password_hash TEXT NOT NULL
       CHECK (length(password_hash) > 0),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
+  );
+
+  CREATE TABLE IF NOT EXISTS sessions (
+    sid TEXT PRIMARY KEY NOT NULL,
+    session_data TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_sessions_expires_at
+    ON sessions (expires_at);
 `);
 
 module.exports = db;
