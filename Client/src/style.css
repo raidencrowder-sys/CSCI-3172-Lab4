@@ -36,6 +36,20 @@ body {
   box-shadow: 0 1rem 2.5rem rgb(23 32 51 / 8%);
 }
 
+.note-card {
+  width: min(100%, 42rem);
+  padding: 2rem;
+  border: 1px solid #e2e7f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1rem 2.5rem rgb(23 32 51 / 8%);
+}
+
+.note-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
 .app__header {
   position: relative;
   width: min(100%, 64rem);
@@ -97,10 +111,47 @@ body {
 }
 
 .login-form,
-.register-form {
+.register-form,
+.note-form {
   display: grid;
   gap: 1.25rem;
   margin-top: 2rem;
+}
+
+.note-content {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.note-message {
+  margin: 0;
+  color: #4256a6;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.notes-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.note-item {
+  padding: 1rem;
+  border: 1px solid #e2e7f0;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.note-item h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.note-item p {
+  margin: 0.75rem 0 0;
+  color: #5c667a;
+  white-space: pre-wrap;
 }
 
 .form-group {
@@ -189,7 +240,8 @@ body {
 }
 
 .login-message,
-.register-message {
+.register-message,
+.session-message {
   margin: 0;
   color: #4256a6;
   font-size: 0.9rem;
@@ -225,5 +277,9 @@ body {
 
   .auth-card {
     padding: 2rem 1.5rem;
+  }
+
+  .note-card {
+    padding: 1.5rem;
   }
 }
