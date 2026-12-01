@@ -1,0 +1,2 @@
+/auth/*  https://securevault-api-eudl.onrender.com/auth/:splat  200
+/notes/*  https://securevault-api-eudl.onrender.com/notes/:splat  200
