@@ -1,9 +1,13 @@
+const path = require("node:path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+
 const express = require("express");
 const db = require("./db/database");
 const { middleware: sessionMiddleware } = require("./session");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const clientBuildDirectory = path.join(__dirname, "..", "Client", "dist");
 const trustProxyHops = process.env.TRUST_PROXY_HOPS;
 
 if (trustProxyHops) {
@@ -17,16 +21,18 @@ if (trustProxyHops) {
 app.use(express.json());
 app.use(sessionMiddleware);
 
-app.get("/", (_req, res) => {
-  res.json({ message: "SecureVault API is running" });
-});
-
 app.get("/health", (_req, res) => {
   db.prepare("SELECT 1").get();
   res.json({ status: "ok" });
 });
 
 app.use("/auth", require("./routes/auth"));
+
+app.use(express.static(clientBuildDirectory));
+
+app.get("/", (_req, res) => {
+  res.json({ message: "SecureVault API is running" });
+});
 
 if (require.main === module) {
   app.listen(PORT, () => {

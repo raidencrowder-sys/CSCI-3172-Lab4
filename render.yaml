@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: securevault
+    runtime: node
+    plan: free
+    buildCommand: "npm ci --prefix Server && npm ci --include=dev --prefix Client && npm run build --prefix Client"
+    startCommand: "npm start --prefix Server"
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: DATABASE_PATH
+        value: /tmp/securevault.db
+      - key: SESSION_SECRET
+        generateValue: true
