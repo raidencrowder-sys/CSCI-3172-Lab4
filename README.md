@@ -44,15 +44,16 @@ npm start --prefix Server
 ```
 
 The app is served at `http://localhost:3000`. For frontend development with
-Vite, run `npm run dev --prefix Client`; its `/auth` and `/notes` requests proxy
-to the API on port 3000.
+Vite, run `npm run dev --prefix Client`; its `/auth` and `/workspaces` requests
+proxy to the API on port 3000.
 
-## Shared notes
+## Workspaces and shared notes
 
-Every signed-in user can create, read, edit, and delete notes shared by the
-workspace. Notes have a title and text content, and show their creator. The API
-provides `GET /notes`, `GET /notes/:id`, `POST /notes`, `PUT /notes/:id`, and
-`DELETE /notes/:id`.
+Signed-in users can create multiple workspaces or join one with its join code.
+Each workspace has a name and a generated join code. Members can create, read,
+edit, and delete notes shared within that workspace. Notes have a title and
+text content, and show their creator. Opening a workspace navigates to its own
+page at `/workspace/<id>`.
 
 Demo accounts: 
 Username: FrontDemo1

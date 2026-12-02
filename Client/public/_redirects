@@ -1,2 +1,4 @@
 /auth/*  https://securevault-api-eudl.onrender.com/auth/:splat  200
-/notes/*  https://securevault-api-eudl.onrender.com/notes/:splat  200
+/workspaces  https://securevault-api-eudl.onrender.com/workspaces  200
+/workspaces/*  https://securevault-api-eudl.onrender.com/workspaces/:splat  200
+/*  /index.html  200

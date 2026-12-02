@@ -9,7 +9,7 @@ export default defineConfig({
         target: "http://localhost:3000",
         changeOrigin: true,
       },
-      "/notes": {
+      "/workspaces": {
         target: "http://localhost:3000",
         changeOrigin: true,
       },

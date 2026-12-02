@@ -27,9 +27,21 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use("/auth", require("./routes/auth"));
-app.use("/notes", require("./routes/notes"));
+app.use("/workspaces", require("./routes/workspaces"));
+app.use(
+  "/workspaces/:workspaceId/notes",
+  require("./routes/notes"),
+);
 
 app.use(express.static(clientBuildDirectory));
+
+app.get("/workspace/:workspaceId", (_req, res, next) => {
+  res.sendFile(path.join(clientBuildDirectory, "index.html"), (error) => {
+    if (error) {
+      next(error);
+    }
+  });
+});
 
 app.get("/", (_req, res) => {
   res.json({ message: "SecureVault API is running" });

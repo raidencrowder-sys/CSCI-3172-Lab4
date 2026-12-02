@@ -1,7 +1,7 @@
 const express = require("express");
 const { pool } = require("../db/database");
 
-const router = express.Router();
+const router = express.Router({ mergeParams: true });
 const MAX_TITLE_LENGTH = 120;
 const MAX_CONTENT_LENGTH = 20000;
 const NOTE_COLUMNS = `
@@ -33,6 +33,43 @@ router.use((req, res, next) => {
 
   if (!req.session || !req.session.user) {
     return res.status(401).json({ error: "Not authenticated." });
+  }
+
+  next();
+});
+
+router.use((req, res, next) => {
+  if (!/^[1-9]\d*$/.test(req.params.workspaceId)) {
+    return res.status(400).json({
+      error: "Workspace ID must be a positive integer.",
+    });
+  }
+
+  const workspaceId = Number(req.params.workspaceId);
+  if (!Number.isSafeInteger(workspaceId) || workspaceId > 2147483647) {
+    return res.status(400).json({
+      error: "Workspace ID must be a positive integer.",
+    });
+  }
+
+  req.workspaceId = workspaceId;
+  next();
+});
+
+router.use(async (req, res, next) => {
+  const result = await pool.query(
+    `
+      SELECT 1
+      FROM workspace_members
+      WHERE workspace_id = $1 AND user_id = $2
+    `,
+    [req.workspaceId, req.session.user.id],
+  );
+
+  if (result.rows.length === 0) {
+    return res.status(403).json({
+      error: "You must join this workspace to access its notes.",
+    });
   }
 
   next();
@@ -91,13 +128,17 @@ function validateNoteInput(req, res, next) {
   next();
 }
 
-router.get("/", async (_req, res) => {
-  const result = await pool.query(`
-    SELECT ${NOTE_COLUMNS}
-    FROM notes n
-    JOIN users u ON u.id = n.created_by
-    ORDER BY n.updated_at DESC, n.id DESC
-  `);
+router.get("/", async (req, res) => {
+  const result = await pool.query(
+    `
+      SELECT ${NOTE_COLUMNS}
+      FROM notes n
+      JOIN users u ON u.id = n.created_by
+      WHERE n.workspace_id = $1
+      ORDER BY n.updated_at DESC, n.id DESC
+    `,
+    [req.workspaceId],
+  );
 
   return res.json({ notes: result.rows.map(formatNote) });
 });
@@ -108,9 +149,9 @@ router.get("/:id", validateNoteId, async (req, res) => {
       SELECT ${NOTE_COLUMNS}
       FROM notes n
       JOIN users u ON u.id = n.created_by
-      WHERE n.id = $1
+      WHERE n.workspace_id = $1 AND n.id = $2
     `,
-    [req.noteId],
+    [req.workspaceId, req.noteId],
   );
 
   if (result.rows.length === 0) {
@@ -124,11 +165,11 @@ router.post("/", validateNoteInput, async (req, res) => {
   const { title, content } = req.noteInput;
   const result = await pool.query(
     `
-      INSERT INTO notes (title, content, created_by)
-      VALUES ($1, $2, $3)
+      INSERT INTO notes (workspace_id, title, content, created_by)
+      VALUES ($1, $2, $3, $4)
       RETURNING id, title, content, created_by, created_at, updated_at
     `,
-    [title, content, req.session.user.id],
+    [req.workspaceId, title, content, req.session.user.id],
   );
 
   const row = result.rows[0];
@@ -146,15 +187,15 @@ router.put("/:id", validateNoteId, validateNoteInput, async (req, res) => {
     `
       WITH updated_note AS (
         UPDATE notes
-        SET title = $2, content = $3, updated_at = now()
-        WHERE id = $1
+        SET title = $3, content = $4, updated_at = now()
+        WHERE workspace_id = $1 AND id = $2
         RETURNING id, title, content, created_by, created_at, updated_at
       )
       SELECT updated_note.*, users.username AS created_by_username
       FROM updated_note
       JOIN users ON users.id = updated_note.created_by
     `,
-    [req.noteId, title, content],
+    [req.workspaceId, req.noteId, title, content],
   );
 
   if (result.rows.length === 0) {
@@ -165,9 +206,10 @@ router.put("/:id", validateNoteId, validateNoteInput, async (req, res) => {
 });
 
 router.delete("/:id", validateNoteId, async (req, res) => {
-  const result = await pool.query("DELETE FROM notes WHERE id = $1", [
-    req.noteId,
-  ]);
+  const result = await pool.query(
+    "DELETE FROM notes WHERE workspace_id = $1 AND id = $2",
+    [req.workspaceId, req.noteId],
+  );
 
   if (result.rowCount === 0) {
     return res.status(404).json({ error: "Note not found." });
