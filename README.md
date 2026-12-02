@@ -1,7 +1,7 @@
 # SecureVault
 
-SecureVault is a React/Vite client and an Express API with SQLite-backed users
-and sessions.
+SecureVault is a React/Vite client and an Express API with PostgreSQL-backed
+users, sessions, and shared notes.
 
 ## Deploy on Render
 
@@ -20,10 +20,10 @@ The Express server serves the built client and API from the same origin. The
 Blueprint generates `SESSION_SECRET` and enables secure cookies behind Render's
 proxy.
 
-The Blueprint uses Render's free plan and stores SQLite at `/tmp/securevault.db`.
-Free-service storage is ephemeral: accounts and sessions may be lost when the
-service restarts, redeploys, or spins down. Use a paid Render service with a
-persistent disk, or a managed database, before relying on this for durable data.
+The app requires PostgreSQL for users, sessions, and notes. The Blueprint does
+not provision a database, so set `DATABASE_URL` on the Render service to a
+PostgreSQL connection string before deploying. Keep the database persistent if
+you need notes and accounts to survive restarts.
 
 ## Run locally
 
@@ -35,13 +35,25 @@ npm ci --prefix Client
 npm run build --prefix Client
 ```
 
-Copy `Server/.env.example` to `Server/.env`, set `SESSION_SECRET` to a random
-value of at least 32 bytes, then start the server:
+Copy `Server/.env.example` to `Server/.env`, set `DATABASE_URL` to a PostgreSQL
+connection string, and set `SESSION_SECRET` to a random value of at least 32
+bytes. Set `DB_SSL=true` when the database requires SSL, then start the server:
 
 ```powershell
 npm start --prefix Server
 ```
 
 The app is served at `http://localhost:3000`. For frontend development with
-Vite, run `npm run dev --prefix Client`; its `/auth` requests proxy to the API
-on port 3000.
+Vite, run `npm run dev --prefix Client`; its `/auth` and `/notes` requests proxy
+to the API on port 3000.
+
+## Shared notes
+
+Every signed-in user can create, read, edit, and delete notes shared by the
+workspace. Notes have a title and text content, and show their creator. The API
+provides `GET /notes`, `GET /notes/:id`, `POST /notes`, `PUT /notes/:id`, and
+`DELETE /notes/:id`.
+
+Demo accounts: 
+Username: FrontDemo1
+Password: FrontDemo1PW!

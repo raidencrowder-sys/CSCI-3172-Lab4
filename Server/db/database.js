@@ -21,6 +21,18 @@ const schema = `
   -- Usernames are unique regardless of case.
   CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower_idx
     ON users (LOWER(username));
+
+  CREATE TABLE IF NOT EXISTS notes (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 120),
+    content TEXT NOT NULL CHECK (length(content) <= 20000),
+    created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE INDEX IF NOT EXISTS notes_updated_at_idx
+    ON notes (updated_at DESC, id DESC);
 `;
 
 async function initDatabase() {

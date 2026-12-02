@@ -27,6 +27,7 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use("/auth", require("./routes/auth"));
+app.use("/notes", require("./routes/notes"));
 
 app.use(express.static(clientBuildDirectory));
 
