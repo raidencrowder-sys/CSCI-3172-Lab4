@@ -3,7 +3,6 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
 const db = require("./db/database");
-const seedDemoUser = require("./db/seedDemoUser");
 const { middleware: sessionMiddleware } = require("./session");
 
 const app = express();
@@ -36,16 +35,9 @@ app.get("/", (_req, res) => {
 });
 
 if (require.main === module) {
-  seedDemoUser(db)
-    .then(() => {
-      app.listen(PORT, () => {
-        console.log(`Server listening on port ${PORT}`);
-      });
-    })
-    .catch((error) => {
-      console.error("Server startup failed while seeding the demo account:", error);
-      process.exitCode = 1;
-    });
+  app.listen(PORT, () => {
+    console.log(`Server listening on port ${PORT}`);
+  });
 }
 
 module.exports = app;

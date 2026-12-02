@@ -13,9 +13,5 @@ services:
         value: "1"
       - key: DATABASE_PATH
         value: /tmp/securevault.db
-      - key: DEMO_USERNAME
-        value: RenDemo1
-      - key: DEMO_PASSWORD
-        sync: false
       - key: SESSION_SECRET
         generateValue: true
