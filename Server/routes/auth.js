@@ -39,6 +39,7 @@ function requirePasswordRequirements(req, res, next) {
   const { password } = req.body;
 
   if (
+    password.length < 8 ||
     !/[A-Z]/.test(password) ||
     !/[a-z]/.test(password) ||
     !/[0-9]/.test(password) ||
@@ -46,7 +47,7 @@ function requirePasswordRequirements(req, res, next) {
   ) {
     return res.status(400).json({
       error:
-        "Password must include an uppercase letter, a lowercase letter, a number, and a special character.",
+        "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character.",
     });
   }
 

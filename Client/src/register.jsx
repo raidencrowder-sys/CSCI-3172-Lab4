@@ -15,6 +15,7 @@ function Register({ onBack, onSuccess }) {
 
     if (
       typeof password !== "string" ||
+      password.length < 8 ||
       !/[A-Z]/.test(password) ||
       !/[a-z]/.test(password) ||
       !/[0-9]/.test(password) ||
@@ -22,7 +23,7 @@ function Register({ onBack, onSuccess }) {
     ) {
       setMessageType("error");
       setMessage(
-        "Password must include an uppercase letter, a lowercase letter, a number, and a special character.",
+        "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character.",
       );
       return;
     }
@@ -104,6 +105,7 @@ function Register({ onBack, onSuccess }) {
                 className="form-input"
                 placeholder="Password"
                 autoComplete="new-password"
+                minLength={8}
                 required
               />
               <button

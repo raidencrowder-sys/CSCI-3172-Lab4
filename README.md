@@ -3,49 +3,33 @@
 SecureVault is a React/Vite client and an Express API with PostgreSQL-backed
 users, sessions, and shared notes.
 
-## Deploy on Render
+## Live
 
-The repository includes a Render Blueprint in `render.yaml`. In Render, create a
-new Blueprint and select this repository. The Blueprint installs both
-applications, builds the client, and starts the server from the repository root.
+- Frontend (Netlify): https://lab4csci3172.netlify.app
+- API (Render): https://securevault-api-eudl.onrender.com
 
-For an existing manually configured Render web service, use:
+## Deployment
 
-- **Root Directory:** leave blank (repository root)
-- **Build Command:** `npm ci --prefix Server && npm ci --include=dev --prefix Client && npm run build --prefix Client`
-- **Start Command:** `npm start --prefix Server`
-- **Health Check Path:** `/health`
-
-The Express server serves the built client and API from the same origin. The
-Blueprint generates `SESSION_SECRET` and enables secure cookies behind Render's
-proxy.
-
-The app requires PostgreSQL for users, sessions, and notes. The Blueprint does
-not provision a database, so set `DATABASE_URL` on the Render service to a
-PostgreSQL connection string before deploying. Keep the database persistent if
-you need notes and accounts to survive restarts.
+- **Frontend:** Netlify builds the `Client` folder with `npm run build` and
+  publishes `Client/dist`. `Client/public/_redirects` forwards `/auth` and
+  `/workspaces` requests to the Render API, so the browser only talks to the
+  Netlify site.
+- **Backend:** Render web service with root directory `Server`, build command
+  `npm install`, start command `npm start` and health check `/health`.
+- **Database:** Render PostgreSQL. The Render service needs `DATABASE_URL`
+  (the internal URL), `SESSION_SECRET`, `NODE_ENV=production` and
+  `TRUST_PROXY_HOPS=1`.
 
 ## Run locally
 
-Install dependencies and build the client:
+1. Run `npm install` in both `Server` and `Client`.
+2. Copy `Server/.env.example` to `Server/.env`. Set `SESSION_SECRET`, set
+   `DATABASE_URL` to the database's external URL, and keep `DB_SSL=true`.
+3. Run `npm start` in `Server` and `npm run dev` in `Client`, then open
+   http://localhost:5173. Vite forwards `/auth` and `/workspaces` requests to
+   the API on port 3000.
 
-```powershell
-npm ci --prefix Server
-npm ci --prefix Client
-npm run build --prefix Client
-```
-
-Copy `Server/.env.example` to `Server/.env`, set `DATABASE_URL` to a PostgreSQL
-connection string, and set `SESSION_SECRET` to a random value of at least 32
-bytes. Set `DB_SSL=true` when the database requires SSL, then start the server:
-
-```powershell
-npm start --prefix Server
-```
-
-The app is served at `http://localhost:3000`. For frontend development with
-Vite, run `npm run dev --prefix Client`; its `/auth` and `/workspaces` requests
-proxy to the API on port 3000.
+Run the server tests with `npm test` in `Server`.
 
 ## Workspaces and shared notes
 
