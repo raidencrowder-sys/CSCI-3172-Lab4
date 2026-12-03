@@ -1,8 +1,9 @@
 const express = require("express");
 const { randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
 const { promisify } = require("node:util");
-const db = require("../db/database");
+const { pool } = require("../db/database");
 const { clearCookieOptions, cookieName } = require("../session");
+const { loginLimiter, registerLimiter } = require("../middleware/rateLimit");
 
 const router = express.Router();
 const scryptAsync = promisify(scrypt);
@@ -38,6 +39,7 @@ function requirePasswordRequirements(req, res, next) {
   const { password } = req.body;
 
   if (
+    password.length < 8 ||
     !/[A-Z]/.test(password) ||
     !/[a-z]/.test(password) ||
     !/[0-9]/.test(password) ||
@@ -45,7 +47,7 @@ function requirePasswordRequirements(req, res, next) {
   ) {
     return res.status(400).json({
       error:
-        "Password must include an uppercase letter, a lowercase letter, a number, and a special character.",
+        "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character.",
     });
   }
 
@@ -129,6 +131,7 @@ router.post("/logout", (req, res, next) => {
 
 router.post(
   "/register",
+  registerLimiter,
   requireCredentials,
   requirePasswordRequirements,
   async (req, res, next) => {
@@ -152,11 +155,12 @@ router.post(
         passwordHash.toString("base64"),
       ].join("$");
 
-      const result = db
-        .prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)")
-        .run(username, storedHash);
+      const result = await pool.query(
+        "INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id",
+        [username, storedHash],
+      );
       const user = {
-        id: Number(result.lastInsertRowid),
+        id: result.rows[0].id,
         username,
       };
 
@@ -167,7 +171,8 @@ router.post(
         user,
       });
     } catch (error) {
-      if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      // 23505 is Postgres's unique violation code (username already taken).
+      if (error.code === "23505") {
         return res.status(409).json({
           error: "A user with that username already exists.",
         });
@@ -178,16 +183,16 @@ router.post(
   },
 );
 
-router.post("/login", requireCredentials, async (req, res, next) => {
+router.post("/login", loginLimiter, requireCredentials, async (req, res, next) => {
   const username = req.body.username.trim();
   const { password } = req.body;
 
   try {
-    const user = db
-      .prepare(
-        "SELECT id, username, password_hash FROM users WHERE username = ?",
-      )
-      .get(username);
+    const result = await pool.query(
+      "SELECT id, username, password_hash FROM users WHERE LOWER(username) = LOWER($1)",
+      [username],
+    );
+    const user = result.rows[0];
     const passwordMatches = await verifyPassword(
       password,
       user ? user.password_hash : null,

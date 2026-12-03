@@ -68,6 +68,7 @@ function App() {
         throw new Error("The server could not end the session.");
       }
 
+      window.history.replaceState(null, "", "/");
       setCurrentUser(null);
       setPage("welcome");
     } catch {

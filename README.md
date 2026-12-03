@@ -1,47 +1,59 @@
 # SecureVault
 
-SecureVault is a React/Vite client and an Express API with SQLite-backed users
-and sessions.
+SecureVault is a React/Vite client and an Express API with PostgreSQL-backed
+users, sessions, and shared notes.
 
-## Deploy on Render
+## Live
 
-The repository includes a Render Blueprint in `render.yaml`. In Render, create a
-new Blueprint and select this repository. The Blueprint installs both
-applications, builds the client, and starts the server from the repository root.
+- Frontend (Netlify): https://lab4csci3172.netlify.app
+- API (Render): https://securevault-api-eudl.onrender.com
 
-For an existing manually configured Render web service, use:
+## Deployment
 
-- **Root Directory:** leave blank (repository root)
-- **Build Command:** `npm ci --prefix Server && npm ci --include=dev --prefix Client && npm run build --prefix Client`
-- **Start Command:** `npm start --prefix Server`
-- **Health Check Path:** `/health`
-
-The Express server serves the built client and API from the same origin. The
-Blueprint generates `SESSION_SECRET` and enables secure cookies behind Render's
-proxy.
-
-The Blueprint uses Render's free plan and stores SQLite at `/tmp/securevault.db`.
-Free-service storage is ephemeral: accounts and sessions may be lost when the
-service restarts, redeploys, or spins down. Use a paid Render service with a
-persistent disk, or a managed database, before relying on this for durable data.
+- **Frontend:** Netlify builds the `Client` folder with `npm run build` and
+  publishes `Client/dist`. `Client/public/_redirects` forwards `/auth` and
+  `/workspaces` requests to the Render API, so the browser only talks to the
+  Netlify site.
+- **Backend:** Render web service with root directory `Server`, build command
+  `npm install`, start command `npm start` and health check `/health`.
+- **Database:** Render PostgreSQL. The Render service needs `DATABASE_URL`
+  (the internal URL), `SESSION_SECRET`, `NODE_ENV=production` and
+  `TRUST_PROXY_HOPS=1`.
 
 ## Run locally
 
-Install dependencies and build the client:
+1. Run `npm install` in both `Server` and `Client`.
+2. Copy `Server/.env.example` to `Server/.env`. Set `SESSION_SECRET`, set
+   `DATABASE_URL` to the database's external URL, and keep `DB_SSL=true`.
+3. Run `npm start` in `Server` and `npm run dev` in `Client`, then open
+   http://localhost:5173. Vite forwards `/auth` and `/workspaces` requests to
+   the API on port 3000.
 
-```powershell
-npm ci --prefix Server
-npm ci --prefix Client
-npm run build --prefix Client
-```
+Run the server tests with `npm test` in `Server`.
 
-Copy `Server/.env.example` to `Server/.env`, set `SESSION_SECRET` to a random
-value of at least 32 bytes, then start the server:
+## Workspaces and shared notes
 
-```powershell
-npm start --prefix Server
-```
+Signed-in users can create multiple workspaces or join one with its join code.
+Each workspace has a name and a generated join code. Members can create, read,
+edit, and delete notes shared within that workspace. Notes have a title and
+text content, and show their creator. Opening a workspace navigates to its own
+page at `/workspace/<id>`.
 
-The app is served at `http://localhost:3000`. For frontend development with
-Vite, run `npm run dev --prefix Client`; its `/auth` requests proxy to the API
-on port 3000.
+## Wireshark
+
+Captured locally on the loopback adapter (filter `tcp.port == 3000 && http`).
+The live site uses HTTPS, so its traffic is encrypted.
+
+![Set-Cookie header](docs/wireshark-set-cookie.png)
+
+After login or register, the server sends the session cookie with
+`HttpOnly; SameSite=Lax`. Secure is only on in production.
+
+![Cookie header](docs/wireshark-cookie-request.png)
+
+The browser then sends `securevault.sid` with every request. It's a signed
+session ID, so the password is never sent again.
+
+Demo accounts: 
+Username: FrontDemo1
+Password: FrontDemo1PW!
