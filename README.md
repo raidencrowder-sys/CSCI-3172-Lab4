@@ -1,7 +1,7 @@
 # Lab 4: SecureVault
 
-* *Date Created*: 20/11/2026
-* *Last Modification Date*:  4/12/2026
+* *Date Created*: NOV 20, 2026
+* *Last Modification Date*: DEC 4, 2026
 * *Lab Gitlab URL*: https://git.cs.dal.ca/msullivan/3172-lab4
 * *Lab GitHub URL*: https://github.com/raidencrowder-sys/CSCI-3172-Lab4
 
