@@ -71,7 +71,7 @@ Password: FrontDemo1PW!
 Contribution log: 
 | Name: | Contribution Details: | Percent work done: |
 | :---: | :---: | :---: |
-| Raiden | Created Github Repo, Wrote basic frame for backend/frontend, Wrote basic login frame, Wrote workspace + note sharing system. | 33% |
-| Matthew | Switched the database to Render Postgres, set up Render and Netlify deployment, added rate limiting, error handling, caching headers and password rules, did the Wireshark capture and docs, set up GitLab. | 33% |
-| Cory | Refactored the React home page into smaller components (WorkspaceList, WorkspacePage, useWorkspaceNotes hook, shared api.js helper). | 33% |
+| Raiden | Created Github Repo, Wrote basic frame for backend/frontend, Wrote basic login frame, Wrote workspace + note sharing system. | 33.3% |
+| Matthew | Switched the database to Render Postgres, set up Render and Netlify deployment, added rate limiting, error handling, caching headers and password rules, did the Wireshark capture and docs, set up GitLab. | 33.3% |
+| Cory | Refactored the React home page into smaller components (WorkspaceList, WorkspacePage, useWorkspaceNotes hook, shared api.js helper). | 33.3% |
 **Total: 100%**
