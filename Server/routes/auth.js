@@ -3,6 +3,7 @@ const { randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
 const { promisify } = require("node:util");
 const { pool } = require("../db/database");
 const { clearCookieOptions, cookieName } = require("../session");
+const { loginLimiter, registerLimiter } = require("../middleware/rateLimit");
 
 const router = express.Router();
 const scryptAsync = promisify(scrypt);
@@ -129,6 +130,7 @@ router.post("/logout", (req, res, next) => {
 
 router.post(
   "/register",
+  registerLimiter,
   requireCredentials,
   requirePasswordRequirements,
   async (req, res, next) => {
@@ -180,7 +182,7 @@ router.post(
   },
 );
 
-router.post("/login", requireCredentials, async (req, res, next) => {
+router.post("/login", loginLimiter, requireCredentials, async (req, res, next) => {
   const username = req.body.username.trim();
   const { password } = req.body;
 
