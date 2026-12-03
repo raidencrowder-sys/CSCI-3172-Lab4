@@ -4,6 +4,7 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
 const { pool, initDatabase } = require("./db/database");
 const { middleware: sessionMiddleware } = require("./session");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -46,6 +47,9 @@ app.get("/workspace/:workspaceId", (_req, res, next) => {
 app.get("/", (_req, res) => {
   res.json({ message: "SecureVault API is running" });
 });
+
+app.use(notFound);
+app.use(errorHandler);
 
 if (require.main === module) {
   initDatabase()

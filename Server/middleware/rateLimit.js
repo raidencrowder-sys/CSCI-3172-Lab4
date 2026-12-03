@@ -11,7 +11,7 @@ const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  message: { error: "Too many login attempts. Try again in 15 minutes." },
+  message: { error: "Too many login attempts. Try again in 5 minutes." },
 });
 
 // Every registration counts, to stop mass account creation.
@@ -21,7 +21,7 @@ const registerLimiter = rateLimit({
   limit: 10,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  message: { error: "Too many accounts created. Try again in an hour." },
+  message: { error: "Too many accounts created. Try again in 15 minutes." },
 });
 
 module.exports = { loginLimiter, registerLimiter };
