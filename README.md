@@ -71,7 +71,7 @@ Password: FrontDemo1PW!
 Contribution log: 
 | Name: | Contribution Details: | Percent work done: |
 | :---: | :---: | :---: |
-| Raiden |  |  |
+| Raiden | Created Github Repo, Wrote basic frame for backend/frontend, Wrote basic login frame, Wrote workspace + note sharing system. | 33% |
 | Matthew |  |  |
 | Cory |  |  |
 **Total: 100%**
