@@ -39,6 +39,21 @@ edit, and delete notes shared within that workspace. Notes have a title and
 text content, and show their creator. Opening a workspace navigates to its own
 page at `/workspace/<id>`.
 
+## Wireshark
+
+Captured locally on the loopback adapter (filter `tcp.port == 3000 && http`).
+The live site uses HTTPS, so its traffic is encrypted.
+
+![Set-Cookie header](docs/wireshark-set-cookie.png)
+
+After login or register, the server sends the session cookie with
+`HttpOnly; SameSite=Lax`. Secure is only on in production.
+
+![Cookie header](docs/wireshark-cookie-request.png)
+
+The browser then sends `securevault.sid` with every request. It's a signed
+session ID, so the password is never sent again.
+
 Demo accounts: 
 Username: FrontDemo1
 Password: FrontDemo1PW!
