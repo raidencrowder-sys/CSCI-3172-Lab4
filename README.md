@@ -70,7 +70,7 @@ Password: FrontDemo1PW!
 
 Contribution log: 
 | Name: | Contribution Details: | Percent work done: |
-| :---: || :---: || :---: |
+| :---: | :---: | :---: |
 | Raiden |  |  |
 | Matthew |  |  |
 | Cory |  |  |
