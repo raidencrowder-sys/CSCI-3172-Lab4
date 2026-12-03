@@ -7,6 +7,8 @@ const { middleware: sessionMiddleware } = require("./session");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
+// Send strong ETags so browsers can check whether a response changed.
+app.set("etag", "strong");
 const PORT = process.env.PORT || 3000;
 const clientBuildDirectory = path.join(__dirname, "..", "Client", "dist");
 const trustProxyHops = process.env.TRUST_PROXY_HOPS;
