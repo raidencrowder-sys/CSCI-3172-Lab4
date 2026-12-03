@@ -1,4 +1,9 @@
-# SecureVault
+# Lab 4: SecureVault
+
+* *Date Created*: 20/11/2026
+* *Last Modification Date*:  4/12/2026
+* *Lab Gitlab URL*: https://git.cs.dal.ca/msullivan/3172-lab4
+* *Lab Gitgub URL*: https://github.com/raidencrowder-sys/CSCI-3172-Lab4
 
 SecureVault is a React/Vite client and an Express API with PostgreSQL-backed
 users, sessions, and shared notes.
@@ -7,6 +12,11 @@ users, sessions, and shared notes.
 
 - Frontend (Netlify): https://lab4csci3172.netlify.app
 - API (Render): https://securevault-api-eudl.onrender.com
+
+## Authors
+* [Raiden Crowder](rd649159@dal.ca) - (Developer)
+* [Matthew Sullivan]() - (Developer)
+* [Cory Piper]() - (Developer)
 
 ## Deployment
 
@@ -57,3 +67,11 @@ session ID, so the password is never sent again.
 Demo accounts: 
 Username: FrontDemo1
 Password: FrontDemo1PW!
+
+Contribution log: 
+| Name: | Contribution Details: | Percent work done: |
+| :---: || :---: || :---: |
+| Raiden |  |  |
+| Matthew |  |  |
+| Cory |  |  |
+**Total: 100%**
